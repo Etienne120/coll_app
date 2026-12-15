@@ -1,17 +1,11 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/student.dart';
+import 'api_config.dart';
 import 'auth_service.dart';
 
 class StudentService {
-  static String get baseUrl {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:5000/api/students';
-    }
-
-    return 'http://localhost:5000/api/students';
-  }
+  static String get baseUrl => '${ApiConfig.baseUrl}/api/students';
 
   // GET
   static Future<List<Student>> getStudents() async {

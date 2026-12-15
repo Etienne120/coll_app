@@ -1,0 +1,11 @@
+{
+  "name": "collegio-web-deploy",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build:web": "node scripts/build_flutter_web.cjs"
+  }
+}

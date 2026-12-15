@@ -19,3 +19,9 @@ cd mobile\collegio_mobile
 flutter pub get
 flutter run
 ```
+
+## Vercel web deployment
+
+Vercel builds the Flutter web app from the repository root using the pinned
+Flutter SDK version. Set `API_BASE_URL` in Vercel to the deployed backend
+origin (for example, `https://api.example.com`) before enabling account access.

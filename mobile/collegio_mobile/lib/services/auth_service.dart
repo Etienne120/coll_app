@@ -1,20 +1,14 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../models/account.dart';
+import 'api_config.dart';
 
 class AuthService {
   static String? _token;
 
-  static String get baseUrl {
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:5000/api/auth';
-    }
-
-    return 'http://localhost:5000/api/auth';
-  }
+  static String get baseUrl => '${ApiConfig.baseUrl}/api/auth';
 
   static Map<String, String> get authorizationHeaders {
     final token = _token;
