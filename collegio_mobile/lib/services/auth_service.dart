@@ -41,11 +41,19 @@ class AuthService {
     String endpoint,
     Map<String, String> credentials,
   ) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl$endpoint'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode(credentials),
-    );
+    late final http.Response response;
+    try {
+      response = await http.post(
+        Uri.parse('$baseUrl$endpoint'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode(credentials),
+      );
+    } on http.ClientException {
+      throw Exception(
+        'Could not connect to the server. Start the backend and try again.',
+      );
+    }
+
     final data = jsonDecode(response.body) as Map<String, dynamic>;
 
     if (response.statusCode != 200 && response.statusCode != 201) {

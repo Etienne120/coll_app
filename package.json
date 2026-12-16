@@ -6,6 +6,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "start:backend": "cd backend && node server.js",
     "build:web": "node scripts/build_flutter_web.cjs"
   }
 }

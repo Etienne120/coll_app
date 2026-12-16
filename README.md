@@ -2,23 +2,26 @@
 
 Collegio is a Flutter app with a Node.js and Express backend for managing student records.
 
-## Backend
+## Run locally
 
-Start MySQL with the `collegio_db` database available, then run:
+Start MySQL with the `collegio_db` database available. In a PowerShell terminal
+at the repository root, start the API and leave it running:
 
 ```powershell
-cd backend
-npm install
-npm start
+npm.cmd --prefix backend install
+npm.cmd run start:backend
 ```
 
-## Mobile app
+In a second terminal, start the Flutter web app:
 
 ```powershell
-cd mobile\collegio_mobile
+cd collegio_mobile
 flutter pub get
-flutter run
+flutter run -d chrome
 ```
+
+The app connects to the API at `http://localhost:5000` by default. After account
+creation succeeds, it signs you in and opens the student screen automatically.
 
 ## Vercel web deployment
 
