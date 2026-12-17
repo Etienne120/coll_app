@@ -20,8 +20,10 @@ flutter pub get
 flutter run -d chrome
 ```
 
-The app connects to the API at `http://localhost:5000` by default. After account
-creation succeeds, it signs you in and opens the student screen automatically.
+The app connects to the API at `http://127.0.0.1:5000` by default. Keep the
+backend terminal open while using the app, and reload Flutter after changing
+the API configuration. After account creation succeeds, it signs you in and
+opens the student screen automatically.
 
 ## Vercel web deployment
 

@@ -31,10 +31,7 @@ class AuthService {
     required String email,
     required String password,
   }) {
-    return _authenticate('/login', {
-      'email': email,
-      'password': password,
-    });
+    return _authenticate('/login', {'email': email, 'password': password});
   }
 
   static Future<Account> _authenticate(
@@ -50,7 +47,8 @@ class AuthService {
       );
     } on http.ClientException {
       throw Exception(
-        'Could not connect to the server. Start the backend and try again.',
+        'Could not reach the API at $baseUrl. Confirm the backend is running '
+        'on port 5000, then reload the app.',
       );
     }
 

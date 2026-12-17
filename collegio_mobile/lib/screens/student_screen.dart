@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/student.dart';
 import '../services/auth_service.dart';
 import '../services/student_service.dart';
@@ -72,9 +73,7 @@ class _StudentScreenState extends State<StudentScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: Text(student == null
-              ? 'Register Student'
-              : 'Update Student'),
+          title: Text(student == null ? 'Register Student' : 'Update Student'),
           content: Form(
             key: formKey,
             child: SingleChildScrollView(
@@ -86,32 +85,25 @@ class _StudentScreenState extends State<StudentScreen> {
                     decoration: const InputDecoration(
                       labelText: 'Student Name',
                     ),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'Enter student name'
-                            : null,
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Enter student name'
+                        : null,
                   ),
                   TextFormField(
                     controller: emailController,
-                    decoration: const InputDecoration(
-                      labelText: 'Email',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Email'),
                     validator: (value) =>
                         value == null ||
-                                !RegExp(r'^[^@]+@[^@]+\.[^@]+$')
-                                    .hasMatch(value)
-                            ? 'Enter valid email'
-                            : null,
+                            !RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(value)
+                        ? 'Enter valid email'
+                        : null,
                   ),
                   TextFormField(
                     controller: phoneController,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone',
-                    ),
-                    validator: (value) =>
-                        value == null || value.trim().isEmpty
-                            ? 'Enter phone'
-                            : null,
+                    decoration: const InputDecoration(labelText: 'Phone'),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? 'Enter phone'
+                        : null,
                   ),
                 ],
               ),
@@ -151,15 +143,16 @@ class _StudentScreenState extends State<StudentScreen> {
 
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text(student == null
-                          ? 'Student registered successfully'
-                          : 'Student updated successfully'),
+                      content: Text(
+                        student == null
+                            ? 'Student registered successfully'
+                            : 'Student updated successfully',
+                      ),
                     ),
                   );
                 } catch (e) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(content: Text(e.toString())),
-                  );
+                  ScaffoldMessenger.of(dialogContext)
+                      .showSnackBar(SnackBar(content: Text(e.toString())));
                 }
               },
               child: const Text('Save'),
@@ -180,9 +173,7 @@ class _StudentScreenState extends State<StudentScreen> {
           title: const Text('Change Phone Number'),
           content: TextField(
             controller: controller,
-            decoration: const InputDecoration(
-              labelText: 'New Phone',
-            ),
+            decoration: const InputDecoration(labelText: 'New Phone'),
           ),
           actions: [
             TextButton(
@@ -204,9 +195,8 @@ class _StudentScreenState extends State<StudentScreen> {
                   Navigator.pop(dialogContext);
                   await loadStudents();
                 } catch (e) {
-                  ScaffoldMessenger.of(dialogContext).showSnackBar(
-                    SnackBar(content: Text(e.toString())),
-                  );
+                  ScaffoldMessenger.of(dialogContext)
+                      .showSnackBar(SnackBar(content: Text(e.toString())));
                 }
               },
               child: const Text('Update'),
@@ -252,9 +242,8 @@ class _StudentScreenState extends State<StudentScreen> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -281,16 +270,26 @@ class _StudentScreenState extends State<StudentScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.accountName == null
-              ? 'Collegio Santo Antonio Maria Zaccaria'
-              : 'Welcome, ${widget.accountName}',
-          overflow: TextOverflow.ellipsis,
+        title: const Row(
+          children: [
+            Icon(Icons.school_rounded, color: Color(0xFF178C83)),
+            SizedBox(width: 10),
+            Text(
+              'COLLEGIO',
+              style: TextStyle(
+                color: Color(0xFF142B4A),
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ],
         ),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF7F9FC),
+        surfaceTintColor: Colors.transparent,
         actions: [
           IconButton(
+            tooltip: 'Refresh students',
             onPressed: loadStudents,
             icon: const Icon(Icons.refresh),
           ),
@@ -302,71 +301,386 @@ class _StudentScreenState extends State<StudentScreen> {
         ],
       ),
       body: loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const Center(
+              child: CircularProgressIndicator(color: Color(0xFF178C83)),
+            )
           : error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+          ? _ManagementMessage(
+              icon: Icons.cloud_off_outlined,
+              title: 'Could not load students',
+              message: error!,
+              actionLabel: 'Try again',
+              onAction: loadStudents,
+            )
+          : RefreshIndicator(
+              color: const Color(0xFF178C83),
+              onRefresh: loadStudents,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                children: [
+                  _ManagementWelcome(accountName: widget.accountName),
+                  const SizedBox(height: 20),
+                  _StudentCountCard(count: students.length),
+                  const SizedBox(height: 28),
+                  Row(
                     children: [
-                      Text(error!),
-                      ElevatedButton(
-                        onPressed: loadStudents,
-                        child: const Text('Retry'),
+                      const Expanded(
+                        child: Text(
+                          'Student directory',
+                          style: TextStyle(
+                            color: Color(0xFF142B4A),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8F4F2),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          '${students.length} ${students.length == 1 ? 'record' : 'records'}',
+                          style: const TextStyle(
+                            color: Color(0xFF16796F),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ),
                     ],
                   ),
-                )
-              : students.isEmpty
-                  ? const Center(child: Text('No students registered'))
-                  : ListView.builder(
-                      itemCount: students.length,
-                      itemBuilder: (context, index) {
-                        final student = students[index];
-
-                        return Card(
-                          margin: const EdgeInsets.all(8),
-                          child: ListTile(
-                            leading: const CircleAvatar(
-                              child: Icon(Icons.person),
-                            ),
-                            title: Text(student.name),
-                            subtitle: Text(
-                              '${student.email}\n${student.phone}',
-                            ),
-                            isThreeLine: true,
-                            trailing: PopupMenuButton<String>(
-                              onSelected: (value) {
-                                if (value == 'edit') {
-                                  saveStudent(student: student);
-                                } else if (value == 'patch') {
-                                  changePhone(student);
-                                } else if (value == 'delete') {
-                                  removeStudent(student);
-                                }
-                              },
-                              itemBuilder: (context) => const [
-                                PopupMenuItem(
-                                  value: 'edit',
-                                  child: Text('Edit (PUT)'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'patch',
-                                  child: Text('Change Phone (PATCH)'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'delete',
-                                  child: Text('Delete'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
+                  const SizedBox(height: 12),
+                  if (students.isEmpty)
+                    _ManagementMessage(
+                      icon: Icons.people_outline_rounded,
+                      title: 'Your directory is ready',
+                      message: 'Add your first student to start organizing campus records.',
+                      actionLabel: 'Register a student',
+                      onAction: () => saveStudent(),
+                    )
+                  else
+                    ...students.map(
+                      (student) => _StudentCard(
+                        student: student,
+                        onEdit: () => saveStudent(student: student),
+                        onChangePhone: () => changePhone(student),
+                        onDelete: () => removeStudent(student),
+                      ),
                     ),
-      floatingActionButton: FloatingActionButton(
+                ],
+              ),
+            ),
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => saveStudent(),
-        child: const Icon(Icons.add),
+        backgroundColor: const Color(0xFF178C83),
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.person_add_alt_1_rounded),
+        label: const Text('Add student'),
       ),
     );
   }
 }
+
+class _ManagementWelcome extends StatelessWidget {
+  const _ManagementWelcome({required this.accountName});
+
+  final String? accountName;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF142B4A), Color(0xFF205B70)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF142B4A).withValues(alpha: 0.16),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'CAMPUS MANAGEMENT',
+              style: TextStyle(
+                color: Color(0xFFBDEAE2),
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 1.2,
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            accountName == null
+                ? 'Student management'
+                : 'Welcome, $accountName',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 25,
+              height: 1.15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Keep your campus community organized. Manage student records all in one place.',
+            style: TextStyle(
+              color: Color(0xFFD8E5ED),
+              fontSize: 14,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudentCountCard extends StatelessWidget {
+  const _StudentCountCard({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE7ECF2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: const Color(0xFFE8F4F2),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: const Icon(Icons.groups_2_rounded, color: Color(0xFF178C83)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$count',
+                  style: const TextStyle(
+                    color: Color(0xFF142B4A),
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const Text(
+                  'Students in your directory',
+                  style: TextStyle(color: Color(0xFF667085), fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.check_circle_rounded,
+            color: Color(0xFF178C83),
+            size: 20,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StudentCard extends StatelessWidget {
+  const _StudentCard({
+    required this.student,
+    required this.onEdit,
+    required this.onChangePhone,
+    required this.onDelete,
+  });
+
+  final Student student;
+  final VoidCallback onEdit;
+  final VoidCallback onChangePhone;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = student.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((part) => part.isNotEmpty)
+        .take(2)
+        .map((part) => part[0].toUpperCase())
+        .join();
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: Color(0xFFE7ECF2)),
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+        leading: CircleAvatar(
+          radius: 24,
+          backgroundColor: const Color(0xFFE8F4F2),
+          child: Text(
+            initials.isEmpty ? '?' : initials,
+            style: const TextStyle(
+              color: Color(0xFF16796F),
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        title: Text(
+          student.name,
+          style: const TextStyle(
+            color: Color(0xFF142B4A),
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 5),
+          child: Text(
+            '${student.email}\n${student.phone}',
+            style: const TextStyle(
+              color: Color(0xFF667085),
+              fontSize: 12,
+              height: 1.6,
+            ),
+          ),
+        ),
+        isThreeLine: true,
+        trailing: PopupMenuButton<String>(
+          tooltip: 'Student actions',
+          onSelected: (value) {
+            if (value == 'edit') {
+              onEdit();
+            } else if (value == 'phone') {
+              onChangePhone();
+            } else if (value == 'delete') {
+              onDelete();
+            }
+          },
+          itemBuilder: (context) => const [
+            PopupMenuItem(
+              value: 'edit',
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.edit_outlined),
+                title: Text('Edit details'),
+              ),
+            ),
+            PopupMenuItem(
+              value: 'phone',
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.phone_outlined),
+                title: Text('Change phone'),
+              ),
+            ),
+            PopupMenuItem(
+              value: 'delete',
+              child: ListTile(
+                dense: true,
+                leading: Icon(Icons.delete_outline, color: Color(0xFFB42318)),
+                title: Text('Delete student'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ManagementMessage extends StatelessWidget {
+  const _ManagementMessage({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.actionLabel,
+    required this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String actionLabel;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE7ECF2)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 38, color: const Color(0xFF178C83)),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF142B4A),
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Color(0xFF667085),
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: onAction,
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF178C83),
+              foregroundColor: Colors.white,
+            ),
+            child: Text(actionLabel),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
